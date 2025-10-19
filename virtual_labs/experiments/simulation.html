@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulation | Implement Digital Signatures for Emails</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <script src="../../assets/js/main.js" defer></script>
+</head>
+<body>
+  <div id="header"></div>
+  <div id="navbar"></div>
+
+  <main>
+    <h2>Simulation</h2>
+    <p>
+      You can simulate this experiment using your Virtual Labs interface by embedding Python execution. Example simulation flow:
+
+          Input fields: sender email, receiver email, message text, file upload for attachment.
+
+          Buttons: Generate Keys, Sign Email, Verify Signature.
+
+          Output panel: shows PEM keys, signed MIME message, and verification result.
+    </p>
+
+    <textarea id="message" rows="5" cols="60" placeholder="Enter message here..."></textarea><br/>
+    <button onclick="generateSignature()">Generate Signature</button>
+
+    <p><strong>Generated Signature:</strong></p>
+    <textarea id="signature" rows="4" cols="60" readonly></textarea>
+
+    <script>
+      function generateSignature() {
+        const message = document.getElementById("message").value;
+        if (!message) return alert("Enter a message first!");
+        // Fake hash simulation for now
+        const hash = btoa(message).substring(0, 32);
+        document.getElementById("signature").value = "SIGN(" + hash + ")";
+      }
+    </script>
+  </main>
+
+  <div id="footer"></div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory - Digital Signature</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>📘 Theory</h1>
+    <p>
+      A <b>Digital Signature</b> is a cryptographic mechanism that ensures the authenticity and integrity of digital data. It uses <b>asymmetric key cryptography</b> involving a public key and a private key.
+    </p>
+
+    <h2>🧩 Working Principle:</h2>
+    <ol>
+      <li>The sender creates a hash of the message.</li>
+      <li>The hash is encrypted using the sender’s private key to form a digital signature.</li>
+      <li>The receiver decrypts the signature using the sender’s public key.</li>
+      <li>If the decrypted hash matches the message hash, the signature is valid.</li>
+    </ol>
+
+    <h2>🔐 Algorithms Commonly Used:</h2>
+    <ul>
+      <li>RSA (Rivest–Shamir–Adleman)</li>
+      <li>DSA (Digital Signature Algorithm)</li>
+      <li>ECDSA (Elliptic Curve DSA)</li>
+    </ul>
+
+    <h2>⚙️ Advantages:</h2>
+    <ul>
+      <li>Authenticity: Confirms the sender’s identity.</li>
+      <li>Integrity: Ensures the message was not modified.</li>
+      <li>Non-repudiation: Prevents the sender from denying their action.</li>
+    </ul>
+  </main>
+</body>
+</html>

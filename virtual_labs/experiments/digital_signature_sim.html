@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signature Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            width: 450px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+        button {
+            margin: 10px 5px 0 5px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #4a90e2;
+            color: white;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #357ab7;
+        }
+        .output {
+            background: #f7f9fc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+            word-wrap: break-word;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Digital Signature Simulator</h1>
+        <textarea id="message" placeholder="Enter your message here..."></textarea>
+        <br>
+        <button onclick="generateKeys()">Generate Keys</button>
+        <button onclick="signMessage()">Sign Message</button>
+        <button onclick="verifySignature()">Verify Signature</button>
+        <button onclick="demoVerified()">Demo Verified ✅</button>
+        <button onclick="demoFailed()">Demo Failed ❌</button>
+
+        <div class="output">
+            <p><span class="label">Private Key:</span> <span id="privateKey"></span></p>
+            <p><span class="label">Public Key:</span> <span id="publicKey"></span></p>
+            <p><span class="label">Hash:</span> <span id="hash"></span></p>
+            <p><span class="label">Encrypted Hash (Signature):</span> <span id="signature"></span></p>
+            <p><span class="label">Verification Result:</span> <span id="verification"></span></p>
+        </div>
+    </div>
+
+    <script>
+        let privateKey, publicKey, signature;
+
+        async function generateKeys() {
+            const keyPair = await window.crypto.subtle.generateKey(
+                {
+                    name: "RSA-PSS",
+                    modulusLength: 2048,
+                    publicExponent: new Uint8Array([1, 0, 1]),
+                    hash: "SHA-256"
+                },
+                true,
+                ["sign", "verify"]
+            );
+            privateKey = keyPair.privateKey;
+            publicKey = keyPair.publicKey;
+
+            document.getElementById("privateKey").innerText = "Generated ✅ (hidden for security)";
+            document.getElementById("publicKey").innerText = "Generated ✅";
+            document.getElementById("hash").innerText = "";
+            document.getElementById("signature").innerText = "";
+            document.getElementById("verification").innerText = "";
+        }
+
+        async function signMessage(msg) {
+            if(!privateKey) {
+                alert("Generate keys first!");
+                return;
+            }
+
+            let message = msg || document.getElementById("message").value;
+            if(message==="") {
+                alert("Enter a message first!");
+                return;
+            }
+
+            // Hash the message
+            const encoder = new TextEncoder();
+            const data = encoder.encode(message);
+            const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+            const messageHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById("hash").innerText = messageHash;
+
+            // Sign the hash
+            signature = await crypto.subtle.sign(
+                { name: "RSA-PSS", saltLength: 32 },
+                privateKey,
+                data
+            );
+            const signatureHex = Array.from(new Uint8Array(signature)).map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById("signature").innerText = signatureHex;
+            document.getElementById("verification").innerText = "";
+        }
+
+        async function verifySignature() {
+            if(!publicKey || !signature) {
+                alert("Sign the message first!");
+                return;
+            }
+            const message = document.getElementById("message").value;
+            const encoder = new TextEncoder();
+            const data = encoder.encode(message);
+
+            const isValid = await crypto.subtle.verify(
+                { name: "RSA-PSS", saltLength: 32 },
+                publicKey,
+                signature,
+                data
+            );
+
+            document.getElementById("verification").innerText = isValid ? "✅ Signature Verified!" : "❌ Verification Failed!";
+        }
+
+        // Demo verified example
+        async function demoVerified() {
+            document.getElementById("message").value = "Pay $100 to Alice";
+            await generateKeys();
+            await signMessage("Pay $100 to Alice");
+            await verifySignature();
+        }
+
+        // Demo failed example
+        async function demoFailed() {
+            document.getElementById("message").value = "Pay $1000 to Alice";
+            await generateKeys();
+            await signMessage("Pay $100 to Alice"); // signing original message
+            await verifySignature(); // verification will fail
+        }
+    </script>
+</body>
+</html>
